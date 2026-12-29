@@ -171,7 +171,8 @@ data, binaries, hidden = collect_all('tkinterdnd2')
 binaries += [(item['dll'], '.') for item in runtime.values()]
 data += collect_data_files('docx')
 data += [({str(module_file(py, 'docx.parts'))!r}, 'docx/parts')]
-hidden += ['wfp_numbering', 'wfp_signature'] + collect_submodules('fontTools.ttLib')
+hidden += ['wfp_numbering', 'wfp_signature', 'wfp_indent', 'wfp_extract', 'wfp_extract_gui',
+           'wfp_gui_tests'] + collect_submodules('fontTools.ttLib')
 a = Analysis([{str(ROOT / 'wfp.py')!r}], pathex=[{str(ROOT)!r}], binaries=binaries,
              datas=data, hiddenimports=hidden, hookspath=[], runtime_hooks=[], excludes=[])
 dll_names = {{Path(item['dll']).name.lower() for item in runtime.values()}}
@@ -237,6 +238,12 @@ def pyinstaller_base(py: Path, target: str) -> list[str]:
         "wfp_numbering",
         "--hidden-import",
         "wfp_signature",
+        "--hidden-import",
+        "wfp_indent",
+        "--hidden-import",
+        "wfp_extract",
+        "--hidden-import",
+        "wfp_extract_gui",
         "--hidden-import",
         "wfp_gui_tests",
         "--collect-submodules",

@@ -1,17 +1,5 @@
 # CLI Reference
 
-## 提取排版配置（实验性）
-
-```bash
-python scripts/wfp_cli.py extract-config 样本1.docx 样本2.doc 样本3.wps -o template.json -v
-python scripts/wfp_cli.py format 待排版.docx --config template.json -o 结果.docx
-```
-
-- 必须提供至少一个样本文件。旧格式转换依赖与 format 相同，支持 `--soffice` 及 `--soffice-timeout`（默认 120 秒）。
-- 每个选项单独计算。文内按 70% 一致阈值判断，正文至少两个有效段落。按文件内容去重，每份有效文档最多一票。多份样本至少两票且超过有效票数一半才覆盖配置。仅一份有效文档时采用其可确定的格式。
-- 缺失和冲突项沿用 `--config` 指定的配置，未指定时读取当前目录的 `wfp_config.json`，未配置项使用内置默认。不会自动开启表格调整、数字字母单独字体等开关。
-- 省略 `-o` 时输出完整配置 JSON 到 stdout。诊断信息写入 stderr，`-v` 显示各项投票详情。部分失败时继续，全部失败返回 1 并保留已有输出。
-
 ## 命令格式
 
 主命令：
@@ -24,18 +12,6 @@ python scripts/wfp_cli.py <子命令> [参数]
 
 ```bash
 python scripts/wfp_cli.py format [输入路径...] [-i <输入路径>] [-o <输出路径>] [配置参数] [其他参数]
-```
-
-下面的命令设置三级标题为 16 磅黑体并加粗，正文只加粗“一是”“二是”等序词。
-
-```bash
-python scripts/wfp_cli.py format input.docx -o result.docx --set h3_font=黑体 --set h3_size=16 --set h3_bold=bold --set enumeration_bold_mode=marker
-```
-
-用户明确需要不盖章排法时，可启用落款专项排版并查看判定日志。
-
-```bash
-python scripts/wfp_cli.py format input.docx -o result.docx --set enable_signature_formatting=true --set signature_layout=unsealed -v
 ```
 
 查看配置：
@@ -77,8 +53,30 @@ python scripts/wfp_cli.py test
 | `--enable-custom-english-font` | 关闭 | 启用数字和字母单独字体 |
 | `--disable-custom-english-font` | 关闭 | 关闭数字和字母单独字体 |
 | `--english-font <字体>` | `Times New Roman` | 设置数字和字母字体；使用后自动启用 `use_custom_english_font` |
-| `--normalize-punctuation` | 关闭 | 启用符号标准化 |
-| `--disable-normalize-punctuation` | 关闭 | 关闭符号标准化 |
+| `--convert-floating-objects` | 关闭 | 浮动式图片/嵌入对象/表格改为插入式 |
+| `--disable-convert-floating-objects` | 关闭 | 关闭浮动对象转插入式 |
+| `--media-single-line-spacing` | 关闭 | 含图片/嵌入对象的段落改为单倍行距 |
+| `--disable-media-single-line-spacing` | 关闭 | 关闭图片行单倍行距 |
+| `--normalize-heading-levels` | 关闭 | 合并相同格式标题等级并补齐跳级 |
+| `--disable-normalize-heading-levels` | 关闭 | 关闭标题等级合并优化 |
+| `--detect-chapter-section` | 关闭 | 第X章/第X节识别为 1/2 级，编号标题整体顺延 |
+| `--disable-detect-chapter-section` | 关闭 | 关闭章/节层级识别 |
+| `--remove-cjk-spaces` | 关闭 | 去除中文与中文/英文/数字之间的空格，保留英文之间与数字之间的空格（排版清洗预设默认开启） |
+| `--disable-remove-cjk-spaces` | 关闭 | 关闭中英文/数字间多余空格清理 |
+| `--keep-source-extension` | 关闭 | txt/md 保持源后缀输出纯文本，应用全部非格式化清洗，Word 专属排版跳过（排版清洗预设默认开启） |
+| `--disable-keep-source-extension` | 关闭 | 关闭保持源后缀，统一输出 docx |
+| `--merge-repeated-table-headers` | 关闭 | 合并相邻且表头相同的表格，去除重复表头（排版清洗预设默认开启） |
+| `--disable-merge-repeated-table-headers` | 关闭 | 关闭相同表头连续表格合并 |
+| `--use-builtin-styles` | 开启 | 用内置标准样式（正文/标题 1~4）统一同级文字 |
+| `--disable-builtin-styles` | 开启 | 关闭标准样式统一，改用逐段直接格式 |
+| `--detect-article-title` | 开启 | 识别「第X条」为条标题，条后正文另起一段 |
+| `--disable-detect-article-title` | 开启 | 关闭条标题识别 |
+| `--clear-unused-styles` | 开启 | 清除文档中未被引用的自定义（非内置）样式 |
+| `--disable-clear-unused-styles` | 开启 | 关闭清除未使用样式 |
+| `--remove-headers-footers` | 关闭 | 删除各节的页眉页脚内容 |
+| `--disable-remove-headers-footers` | 关闭 | 关闭删除页眉页脚 |
+| `--preset format` | 无 | 快捷配置「公文格式排版」：页边距/A4、字体字号行距、大纲层级、附件与表格、章·节识别 |
+| `--preset clean` | 无 | 快捷配置「排版清洗」：中英文/数字间多余空格清理、保持源文件后缀、相同表头连续表格合并、浮动对象、图片行距、章·节层级辅助判断、标题等级合并、清除未使用样式、删除页眉页脚 |
 | `--blank-line-mode` | 删除单个空行，多个空行保留至1个空行 | 覆盖 TXT/MD 空行处理模式 |
 | `--no-recursive` | 关闭 | 目录输入时不递归子目录；默认递归 |
 | `--soffice <路径>` | 自动查找 | 指定 LibreOffice `soffice` 路径，用于 `.doc/.wps` 转 `.docx` |
@@ -90,6 +88,14 @@ python scripts/wfp_cli.py test
 - `不改动任何空行`
 - `删除单个空行，多个空行保留至1个空行`
 - `保留单个空行，多个空行保留至1个空行`
+
+## `extract-config`（实验性）
+
+```bash
+python scripts/wfp_cli.py extract-config sample1.docx sample2.docx -o template.json -v
+```
+
+从一份或多份已排好版的同类公文提取页边距、字体、字号、行距等候选配置，按选项投票并输出 JSON。省略 `-o` 时输出到标准输出；`-v` 显示各项票数与转换日志；`--config` 指定未识别项的基础配置（默认沿用 CLI 配置加载规则）。DOC/WPS 会尝试通过 WPS/Word 或 LibreOffice 转换临时副本。提取结果可用 `format --config template.json` 复用。
 
 ## `show-config`
 
@@ -109,7 +115,7 @@ python scripts/wfp_cli.py save-config
 
 - 默认输出到当前目录 `wfp_config.json`。
 - 会先读取 `--config` 或当前目录已有 `wfp_config.json`，再应用 `--config-json`、`--set` 和便利开关，最后保存合并后的配置。
-- 保存后提醒用户还可启用表格内容自动调整、数字和字母字体、符号标准化。
+- 保存后提醒用户还可启用表格内容自动调整、数字和字母字体。
 
 ## `test`
 
@@ -151,6 +157,9 @@ python scripts/wfp_cli.py format -i old.doc --soffice /Applications/LibreOffice.
 # 启用增强功能后处理
 python scripts/wfp_cli.py format -i input.docx --enable-table-formatting --english-font "Times New Roman" --normalize-punctuation
 
+# 浮动图片转插入式 + 图片行单倍行距 + 标题等级合并
+python scripts/wfp_cli.py format -i input.docx --convert-floating-objects --media-single-line-spacing --normalize-heading-levels
+
 # 查看和导出配置
 python scripts/wfp_cli.py show-config
 python scripts/wfp_cli.py save-config --set body_font=宋体 --set body_size=12
@@ -172,6 +181,6 @@ python scripts/wfp_cli.py format -i input.docx -v
 
 - 成功时 stdout 每行打印一个输出 `.docx` 的绝对路径。
 - `-v/--verbose` 开启后，详细处理日志写入 stderr。
-- 单文件默认输出到同目录 `*_formatted.docx`。
+- 输出文件沿用源文件名，只把扩展名换成 `.docx`（不再追加 `_formatted`）；若与源文件同名（单文件且未指定 `-o`）或本次已有同名输出，会追加 `_2`、`_3` 等序号，绝不覆盖源文件。
 - 目录默认输出到 `<输入目录>_formatted/`，或用户指定的输出目录。
 - 退出码 `0` 表示没有失败；旧格式因缺少 LibreOffice 被跳过时会写入 stderr。非 `0` 表示没有找到可处理文件或至少一个文件失败。

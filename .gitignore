@@ -1,23 +1,51 @@
-# Python
+# ===== 以 . 开头的非必要文件 / 文件夹（必要项除外） =====
+.*
+!.gitignore
+!.gitattributes
+!.github/
+!.dockerignore
+!.env.example
+
+# ===== 测试 / 覆盖率产物 =====
+coverage/
+htmlcov/
+test-results/
+playwright-report/
+cypress/screenshots/
+cypress/videos/
+
+# ===== 构建产物 =====
+build/
+dist/
+target/
+out/
+bin/
+*.tsbuildinfo
+
+# ===== Python =====
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 .pytype/
-
-# Local metadata
-.DS_Store
 .mindfs/
-
-# Local configs and build environments
+*.so
+*.egg-info/
 .venv/
-.venv-*/
-default_config.json
-wfp_config.json
+venv/
 
-# PyInstaller and release output
-build/
-dist/
-*.spec
-release/
+# ===== Node =====
+node_modules/
+
+# ===== 日志 =====
+*.log
+logs/
+
+# ===== 操作系统 =====
+Thumbs.db
+ehthumbs.db
+
+# ===== 项目专属 =====
+/build.properties
+/jacobgen/
